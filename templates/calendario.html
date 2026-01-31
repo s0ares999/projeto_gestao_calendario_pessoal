@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+
+{% block title %}Calendário - Calendário Pessoal{% endblock %}
+
+{% block content %}
+<div class="content">
+    <div class="page-header">
+        <h2>📋 Lista de Eventos</h2>
+        <div>
+            <a href="{{ url_for('calendario_anual') }}" class="btn btn-primary">Ver Calendário Anual</a>
+            <a href="{{ url_for('novo_evento') }}" class="btn btn-success" style="margin-left: 10px;">+ Novo Evento</a>
+        </div>
+    </div>
+
+    {% if eventos %}
+    <table>
+        <thead>
+            <tr>
+                <th>Título</th>
+                <th>Categoria</th>
+                <th>Data Início</th>
+                <th>Data Fim</th>
+                <th>Prioridade</th>
+                <th style="text-align: center;">Ações</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for evento in eventos %}
+            <tr>
+                <td>
+                    <strong style="font-size: 1.05rem;">{{ evento.titulo }}</strong>
+                    {% if evento.descricao %}
+                    <br><small style="color: #718096;">{{ evento.descricao }}</small>
+                    {% endif %}
+                </td>
+                <td><span style="font-weight: 500;">{{ evento.categoria }}</span></td>
+                <td>{{ evento.data_inicio }}</td>
+                <td>{{ evento.data_fim }}</td>
+                <td>
+                    <span class="prioridade-badge prioridade-{{ evento.prioridade }}">
+                        {{ evento.prioridade }}
+                    </span>
+                </td>
+                <td style="text-align: center; white-space: nowrap;">
+                    <a href="{{ url_for('editar_evento', id_evento=evento.id) }}" class="btn btn-small">Editar</a>
+                    <a href="{{ url_for('eliminar_evento', id_evento=evento.id) }}" 
+                       class="btn btn-danger btn-small"
+                       onclick="return confirm('Tem a certeza que deseja eliminar este evento?')">
+                       Eliminar
+                    </a>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <div class="empty-state">
+        <div class="empty-state-icon">📭</div>
+        <h3 style="margin-bottom: 10px; color: #4a5568;">Não tem eventos registados</h3>
+        <p style="margin-bottom: 25px;">Comece por criar o seu primeiro evento</p>
+        <a href="{{ url_for('novo_evento') }}" class="btn btn-success">+ Criar Primeiro Evento</a>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

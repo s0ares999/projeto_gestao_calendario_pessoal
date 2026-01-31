@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+
+{% block title %}{% if evento %}Editar{% else %}Novo{% endif %} Evento - Calendário Pessoal{% endblock %}
+
+{% block content %}
+<div class="content" style="max-width: 800px; margin: 40px auto;">
+    <h2 style="margin-bottom: 30px;">
+        {% if evento %}✏️ Editar Evento{% else %}➕ Novo Evento{% endif %}
+    </h2>
+    
+    <form method="POST">
+        <div class="form-group">
+            <label for="titulo">Título</label>
+            <input type="text" id="titulo" name="titulo" required
+                   value="{% if evento %}{{ evento.titulo }}{% endif %}">
+        </div>
+        
+        <div class="form-group">
+            <label for="descricao">Descrição</label>
+            <textarea id="descricao" name="descricao">{% if evento %}{{ evento.descricao }}{% endif %}</textarea>
+        </div>
+        
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+            <div class="form-group">
+                <label for="data_inicio">Data e Hora de Início</label>
+                <input type="datetime-local" id="data_inicio" name="data_inicio" required
+                       value="{% if evento %}{{ evento.data_inicio }}{% endif %}">
+            </div>
+            
+            <div class="form-group">
+                <label for="data_fim">Data e Hora de Fim</label>
+                <input type="datetime-local" id="data_fim" name="data_fim" required
+                       value="{% if evento %}{{ evento.data_fim }}{% endif %}">
+            </div>
+        </div>
+        
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+            <div class="form-group">
+                <label for="categoria_id">Categoria</label>
+                <select id="categoria_id" name="categoria_id" required>
+                    <option value="">Selecione uma categoria</option>
+                    {% for categoria in categorias %}
+                    <option value="{{ categoria.get_id() }}"
+                            {% if evento and evento.categoria_id == categoria.get_id() %}selected{% endif %}>
+                        {{ categoria.get_nome() }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+            
+            <div class="form-group">
+                <label for="prioridade">Prioridade</label>
+                <select id="prioridade" name="prioridade" required>
+                    <option value="baixa" {% if evento and evento.prioridade == 'baixa' %}selected{% endif %}>Baixa</option>
+                    <option value="media" {% if not evento or evento.prioridade == 'media' %}selected{% endif %}>Média</option>
+                    <option value="alta" {% if evento and evento.prioridade == 'alta' %}selected{% endif %}>Alta</option>
+                </select>
+            </div>
+        </div>
+        
+        <div style="margin-top: 35px; display: flex; gap: 12px;">
+            <button type="submit" class="btn btn-success">💾 Guardar Evento</button>
+            <a href="{{ url_for('calendario') }}" class="btn" style="background: #cbd5e0; color: #2d3748;">↩️ Cancelar</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+
+{% block title %}Gestão de Utilizadores - Calendário Pessoal{% endblock %}
+
+{% block content %}
+<div class="content">
+    <div class="page-header">
+        <h2>👥 Gestão de Utilizadores</h2>
+        <a href="{{ url_for('calendario') }}" class="btn btn-secondary">← Voltar ao Calendário</a>
+    </div>
+
+    {% if utilizadores %}
+    <table>
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Nome</th>
+                <th>Email</th>
+                <th>Perfil</th>
+                <th style="text-align: center;">Ações</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for utilizador in utilizadores %}
+            <tr>
+                <td>{{ utilizador.id }}</td>
+                <td>
+                    <strong style="font-size: 1.05rem;">{{ utilizador.nome }}</strong>
+                    {% if utilizador.e_admin %}
+                    <span style="margin-left: 8px; background: #ffd700; color: #000; padding: 2px 8px; border-radius: 4px; font-size: 0.75rem; font-weight: 600;">👑 ADMIN</span>
+                    {% endif %}
+                </td>
+                <td>{{ utilizador.email }}</td>
+                <td>
+                    {% if utilizador.e_admin %}
+                    <span style="color: #f59e0b; font-weight: 600;">Administrador</span>
+                    {% else %}
+                    <span style="color: #6b7280;">Normal</span>
+                    {% endif %}
+                </td>
+                <td style="text-align: center; white-space: nowrap;">
+                    {% if utilizador.id != session.utilizador_id %}
+                    <a href="{{ url_for('eliminar_utilizador', id_utilizador=utilizador.id) }}" 
+                       class="btn btn-danger btn-small"
+                       onclick="return confirm('Tem a certeza que deseja eliminar o utilizador {{ utilizador.nome }}?')">
+                       🗑️ Eliminar
+                    </a>
+                    {% else %}
+                    <span style="color: #9ca3af; font-size: 0.9rem;">Você</span>
+                    {% endif %}
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    
+    <div style="margin-top: 20px; padding: 15px; background: #fef3c7; border-left: 4px solid #f59e0b; border-radius: 6px;">
+        <p style="margin: 0; color: #92400e;">
+            <strong>ℹ️ Informação:</strong> Apenas administradores podem gerir utilizadores.
+        </p>
+    </div>
+    {% else %}
+    <div class="empty-state">
+        <div class="empty-state-icon">👤</div>
+        <h3 style="margin-bottom: 10px; color: #4a5568;">Não existem utilizadores</h3>
+        <p style="margin-bottom: 25px;">Isto não devia acontecer...</p>
+    </div>
+    {% endif %}
+</div>
+
+<style>
+.btn-secondary {
+    background: #6b7280;
+    color: white;
+}
+
+.btn-secondary:hover {
+    background: #4b5563;
+}
+</style>
+{% endblock %}

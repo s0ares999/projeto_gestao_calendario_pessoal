@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+
+{% block title %}Categorias - Calendário Pessoal{% endblock %}
+
+{% block content %}
+<div class="content">
+    <div class="page-header">
+        <h2>🏷️ Categorias</h2>
+        <a href="{{ url_for('nova_categoria') }}" class="btn btn-success">➕ Nova Categoria</a>
+    </div>
+
+    {% if categorias %}
+    <table>
+        <thead>
+            <tr>
+                <th>Nome</th>
+                <th>Descrição</th>
+                <th style="text-align: center;">Ações</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for categoria in categorias %}
+            <tr>
+                <td><strong style="font-size: 1.05rem;">{{ categoria.nome }}</strong></td>
+                <td style="color: #718096;">{{ categoria.descricao }}</td>
+                <td style="text-align: center; white-space: nowrap;">
+                    <a href="{{ url_for('editar_categoria', id_categoria=categoria.id) }}" 
+                       class="btn btn-small">✏️ Editar</a>
+                    <a href="{{ url_for('eliminar_categoria', id_categoria=categoria.id) }}" 
+                       class="btn btn-danger btn-small"
+                       onclick="return confirm('Tem a certeza? Os eventos desta categoria não serão eliminados.')">
+                       🗑️ Eliminar
+                    </a>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <div class="empty-state">
+        <div class="empty-state-icon">📂</div>
+        <h3 style="margin-bottom: 10px; color: #4a5568;">Não existem categorias</h3>
+        <p style="margin-bottom: 25px;">Crie a sua primeira categoria</p>
+        <a href="{{ url_for('nova_categoria') }}" class="btn btn-success">➕ Criar Categoria</a>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

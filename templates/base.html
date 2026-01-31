@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Calendário Pessoal{% endblock %}</title>
+    <style>
+        :root {
+            --primary: #81c784;
+            --primary-dark: #66bb6a;
+            --secondary: #a5d6a7;
+            --success: #66bb6a;
+            --danger: #ef9a9a;
+            --warning: #ffcc80;
+            --dark: #2e4a3d;
+            --light: #f1f8f4;
+            --border: #c8e6c9;
+            --shadow: 0 4px 6px rgba(0, 0, 0, 0.08);
+            --shadow-lg: 0 10px 25px rgba(0, 0, 0, 0.12);
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: linear-gradient(135deg, #81c784 0%, #a5d6a7 50%, #c8e6c9 100%);
+            color: var(--dark);
+            line-height: 1.6;
+            min-height: 100vh;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        header {
+            background: rgba(255, 255, 255, 0.98);
+            box-shadow: var(--shadow-lg);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            backdrop-filter: blur(10px);
+        }
+        
+        header .container {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            padding: 1rem 20px;
+        }
+        
+        header h1 {
+            font-size: 1.5rem;
+            background: linear-gradient(135deg, #66bb6a, #81c784);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            font-weight: 700;
+        }
+        
+        nav {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+        
+        nav a {
+            color: var(--dark);
+            text-decoration: none;
+            padding: 8px 14px;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+            font-weight: 500;
+            font-size: 0.95rem;
+            white-space: nowrap;
+        }
+        
+        nav a:hover {
+            background: linear-gradient(135deg, #81c784, #a5d6a7);
+            color: white;
+            transform: translateY(-2px);
+        }
+        
+        @media (max-width: 768px) {
+            header .container {
+                padding: 15px 20px;
+            }
+            
+            nav {
+                width: 100%;
+            }
+        }
+        
+        .content {
+            background: white;
+            border-radius: 16px;
+            padding: 30px;
+            margin: 30px auto;
+            box-shadow: var(--shadow-lg);
+            max-width: 1200px;
+        }
+        
+        .mensagem {
+            padding: 14px 20px;
+            margin: 20px 0;
+            border-radius: 12px;
+            font-weight: 500;
+            animation: slideIn 0.3s ease;
+            border-left: 4px solid;
+        }
+        
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .mensagem.success {
+            background: #d4edda;
+            color: #155724;
+            border-color: #28a745;
+        }
+        
+        .mensagem.error {
+            background: #f8d7da;
+            color: #721c24;
+            border-color: #dc3545;
+        }
+        
+        .mensagem.info {
+            background: #d1ecf1;
+            color: #0c5460;
+            border-color: #17a2b8;
+        }
+        
+        .btn {
+            display: inline-block;
+            padding: 12px 24px;
+            border-radius: 10px;
+            text-decoration: none;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            border: none;
+            cursor: pointer;
+            font-size: 1rem;
+        }
+        
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow);
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, #81c784, #a5d6a7);
+            color: white;
+        }
+        
+        .btn-success {
+            background: linear-gradient(135deg, #66bb6a, #81c784);
+            color: white;
+        }
+        
+        .btn-danger {
+            background: linear-gradient(135deg, #ef9a9a, #e57373);
+            color: white;
+        }
+        
+        .btn-small {
+            padding: 6px 12px;
+            font-size: 0.875rem;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: var(--dark);
+            font-weight: 600;
+        }
+        
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 12px 16px;
+            border: 2px solid var(--border);
+            border-radius: 10px;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            font-family: inherit;
+        }
+        
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(129, 199, 132, 0.1);
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+        
+        table th {
+            background: linear-gradient(135deg, #81c784, #a5d6a7);
+            color: white;
+            padding: 14px;
+            text-align: left;
+            font-weight: 600;
+        }
+        
+        table td {
+            padding: 14px;
+            border-bottom: 1px solid var(--border);
+        }
+        
+        table tbody tr:hover {
+            background: var(--light);
+        }
+        
+        .card {
+            background: white;
+            border-radius: 16px;
+            padding: 40px;
+            box-shadow: var(--shadow-lg);
+        }
+        
+        .prioridade-badge {
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 0.875rem;
+            font-weight: 600;
+            display: inline-block;
+        }
+        
+        .prioridade-alta {
+            background: linear-gradient(135deg, #ef9a9a, #e57373);
+            color: white;
+        }
+        
+        .prioridade-media {
+            background: linear-gradient(135deg, #ffcc80, #ffb74d);
+            color: white;
+        }
+        
+        .prioridade-baixa {
+            background: linear-gradient(135deg, #b0bec5, #90a4ae);
+            color: white;
+        }
+        
+        h2 {
+            color: var(--dark);
+            font-size: 1.875rem;
+            font-weight: 700;
+            margin-bottom: 10px;
+        }
+        
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 2px solid var(--border);
+        }
+        
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #718096;
+        }
+        
+        .empty-state-icon {
+            font-size: 4rem;
+            margin-bottom: 20px;
+            opacity: 0.5;
+        }
+    </style>
+</head>
+<body>
+    {% if session.utilizador_id %}
+    <header>
+        <div class="container">
+            <div style="display: flex; justify-content: space-between; align-items: center; width: 100%;">
+                <h1>📅 Calendário Pessoal</h1>
+                <span style="color: var(--dark); font-weight: 500;">Olá, {{ session.utilizador_nome }}{% if session.utilizador_perfil == 'admin' %} <span style="background: #ffd700; color: #000; padding: 2px 6px; border-radius: 4px; font-size: 0.7rem; font-weight: 600;">⭐ ADMIN</span>{% endif %}</span>
+            </div>
+            <nav>
+                <a href="{{ url_for('calendario') }}">📋 Lista</a>
+                <a href="{{ url_for('calendario_anual') }}">📅 Calendário</a>
+                <a href="{{ url_for('relatorios') }}">📊 Relatórios</a>
+                {% if session.utilizador_perfil == 'admin' %}
+                <a href="{{ url_for('categorias') }}">🏷️ Categorias</a>
+                <a href="{{ url_for('utilizadores') }}">👥 Utilizadores</a>
+                {% endif %}
+                <a href="{{ url_for('logout') }}">🚪 Sair</a>
+            </nav>
+        </div>
+    </header>
+    {% endif %}
+    
+    <div class="container">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="mensagem {{ category }}">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+        
+        {% block content %}{% endblock %}
+    </div>
+</body>
+</html>

@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+
+{% block title %}Login - Calendário Pessoal{% endblock %}
+
+{% block content %}
+<div style="max-width: 450px; margin: 80px auto;">
+    <div class="card">
+        <div style="text-align: center; margin-bottom: 30px;">
+            <div style="font-size: 3.5rem; margin-bottom: 15px;">🔐</div>
+            <h2 style="margin: 0;">Entrar</h2>
+            <p style="color: #718096; margin-top: 8px;">Aceda à sua conta</p>
+        </div>
+        
+        <form method="POST">
+            <div class="form-group">
+                <label for="email">Email</label>
+                <input type="email" id="email" name="email" required>
+            </div>
+            
+            <div class="form-group">
+                <label for="password">Palavra-passe</label>
+                <input type="password" id="password" name="password" required>
+            </div>
+            
+            <button type="submit" class="btn" style="width: 100%; margin-top: 10px;">Entrar</button>
+        </form>
+        
+        <p style="text-align: center; margin-top: 25px; color: #718096;">
+            Não tem conta? <a href="{{ url_for('registar') }}" style="color: #66bb6a; font-weight: 600; text-decoration: none;">Registe-se aqui</a>
+        </p>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+
+{% block title %}{% if categoria %}Editar{% else %}Nova{% endif %} Categoria - Calendário Pessoal{% endblock %}
+
+{% block content %}
+<div class="content" style="max-width: 600px; margin: 40px auto;">
+    <h2 style="margin-bottom: 30px;">
+        {% if categoria %}✏️ Editar Categoria{% else %}➕ Nova Categoria{% endif %}
+    </h2>
+    
+    <form method="POST">
+        <div class="form-group">
+            <label for="nome">Nome da Categoria</label>
+            <input type="text" id="nome" name="nome" required
+                   value="{% if categoria %}{{ categoria.get_nome() }}{% endif %}">
+        </div>
+        
+        <div class="form-group">
+            <label for="descricao">Descrição</label>
+            <textarea id="descricao" name="descricao">{% if categoria %}{{ categoria.get_descricao() }}{% endif %}</textarea>
+        </div>
+        
+        <div style="margin-top: 35px; display: flex; gap: 12px;">
+            <button type="submit" class="btn btn-success">💾 Guardar Categoria</button>
+            <a href="{{ url_for('categorias') }}" class="btn" style="background: #cbd5e0; color: #2d3748;">↩️ Cancelar</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

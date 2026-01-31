@@ -1,0 +1,571 @@
+{% extends "base.html" %}
+
+{% block title %}Calendário {{ mes_nome }} {{ ano }} - Calendário Pessoal{% endblock %}
+
+{% block content %}
+<div class="content">
+    <div class="page-header">
+        <h2>📅 Calendário</h2>
+        <a href="{{ url_for('calendario') }}" class="btn btn-secondary">Ver Lista</a>
+    </div>
+
+    <!-- Navegação do Mês -->
+    <div class="calendario-navegacao">
+        <a href="{{ url_for('calendario_anual', ano=ano_anterior, mes=mes_anterior) }}" class="btn-nav">
+            ◀ Mês Anterior
+        </a>
+        <h2 class="mes-ano-titulo">{{ mes_nome }} {{ ano }}</h2>
+        <a href="{{ url_for('calendario_anual', ano=ano_proximo, mes=mes_proximo) }}" class="btn-nav">
+            Próximo Mês ▶
+        </a>
+    </div>
+
+    <!-- Calendário do Mês -->
+    <div class="calendario-container">
+        <table class="calendario-mes">
+            <thead>
+                <tr>
+                    <th>Seg</th>
+                    <th>Ter</th>
+                    <th>Qua</th>
+                    <th>Qui</th>
+                    <th>Sex</th>
+                    <th>Sáb</th>
+                    <th>Dom</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for semana in semanas %}
+                <tr>
+                    {% for dia in semana %}
+                    <td class="dia-cell {% if dia.eventos %}tem-eventos{% endif %}"
+                        {% if dia.eventos %}
+                        data-dia="{{ dia.numero }}"
+                        data-mes="{{ mes_nome }}"
+                        data-eventos='{{ dia.eventos|tojson }}'
+                        title="{% for evento in dia.eventos %}{{ evento.titulo }}{% if not loop.last %} | {% endif %}{% endfor %}"
+                        {% endif %}>
+                        {% if dia.numero %}
+                        <div class="dia-numero">{{ dia.numero }}</div>
+                        {% if dia.eventos %}
+                        {% for evento in dia.eventos %}
+                        <div class="eventos-badge" title="{{ evento.titulo }} - {{ evento.hora_inicio }}">
+                            {{ evento.titulo }}
+                        </div>
+                        {% endfor %}
+                        {% endif %}
+                        {% endif %}
+                    </td>
+                    {% endfor %}
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Modal para mostrar eventos do dia -->
+    <div id="modalEventos" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="modalTitulo">Eventos do Dia</h3>
+                <span class="modal-close" onclick="fecharModal()">&times;</span>
+            </div>
+            <div class="modal-body" id="modalBody">
+                <!-- Eventos serão inseridos aqui via JavaScript -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Legenda -->
+    <div class="legenda">
+        <h3>📌 Legenda de Prioridades</h3>
+        <div class="legenda-items">
+            <div class="legenda-item">
+                <span class="prioridade-badge prioridade-alta">Alta</span>
+                <span>Eventos urgentes e importantes</span>
+            </div>
+            <div class="legenda-item">
+                <span class="prioridade-badge prioridade-media">Média</span>
+                <span>Eventos normais</span>
+            </div>
+            <div class="legenda-item">
+                <span class="prioridade-badge prioridade-baixa">Baixa</span>
+                <span>Eventos menos prioritários</span>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.btn-secondary {
+    background: #6b7280;
+    color: white;
+}
+
+.btn-secondary:hover {
+    background: #4b5563;
+}
+
+.calendario-navegacao {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin: 30px 0;
+    padding: 20px;
+    background: white;
+    border-radius: 16px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+.btn-nav {
+    background: linear-gradient(135deg, #81c784, #a5d6a7);
+    color: white;
+    padding: 12px 24px;
+    border-radius: 10px;
+    text-decoration: none;
+    font-weight: 600;
+    transition: all 0.3s ease;
+    border: none;
+    cursor: pointer;
+}
+
+.btn-nav:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(129, 199, 132, 0.4);
+}
+
+.mes-ano-titulo {
+    color: #2e4a3d;
+    font-size: 1.8rem;
+    font-weight: 700;
+    margin: 0;
+}
+
+.calendario-container {
+    background: white;
+    border-radius: 16px;
+    padding: 20px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+    border: 2px solid #e5e7eb;
+}
+
+.calendario-mes {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.calendario-mes th {
+    background: linear-gradient(135deg, #81c784, #a5d6a7);
+    color: white;
+    padding: 15px 8px;
+    font-size: 0.95rem;
+    font-weight: 600;
+    text-align: center;
+    border: 1px solid #66bb6a;
+}
+
+.dia-cell {
+    height: 100px;
+    vertical-align: top;
+    padding: 8px;
+    border: 1px solid #e5e7eb;
+    background: white;
+    position: relative;
+    transition: all 0.2s ease;
+}
+
+.dia-cell.tem-eventos {
+    background: #f0fdf4;
+    cursor: pointer;
+    border: 2px solid #81c784;
+}
+
+.dia-cell.tem-eventos:hover {
+    background: #dcfce7;
+    transform: scale(1.05);
+    box-shadow: 0 4px 12px rgba(129, 199, 132, 0.5);
+    z-index: 10;
+    border-color: #66bb6a;
+}
+
+.dia-cell.tem-eventos:active {
+    transform: scale(0.98);
+}
+
+.dia-numero {
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: #374151;
+    margin-bottom: 8px;
+    text-align: center;
+}
+
+.eventos-badge {
+    background: linear-gradient(135deg, #81c784, #66bb6a);
+    color: white;
+    padding: 6px 10px;
+    border-radius: 20px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    text-align: center;
+    margin-top: 5px;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+    animation: pulse 2s infinite;
+}
+
+@keyframes pulse {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.05); }
+}
+
+/* Modal */
+.modal {
+    display: none;
+    position: fixed;
+    z-index: 1000;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0, 0, 0, 0.5);
+    animation: fadeIn 0.3s ease;
+}
+
+.modal-content {
+    background-color: white;
+    margin: 5% auto;
+    padding: 0;
+    border-radius: 16px;
+    width: 90%;
+    max-width: 600px;
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+    animation: slideDown 0.3s ease;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+@keyframes slideDown {
+    from { transform: translateY(-50px); opacity: 0; }
+    to { transform: translateY(0); opacity: 1; }
+}
+
+.modal-header {
+    background: linear-gradient(135deg, #81c784, #a5d6a7);
+    color: white;
+    padding: 20px 25px;
+    border-radius: 16px 16px 0 0;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.modal-header h3 {
+    margin: 0;
+    font-size: 1.5rem;
+    font-weight: 700;
+}
+
+.modal-close {
+    font-size: 2rem;
+    font-weight: 700;
+    color: white;
+    cursor: pointer;
+    line-height: 1;
+    transition: transform 0.2s ease;
+}
+
+.modal-close:hover {
+    transform: scale(1.2);
+}
+
+.modal-body {
+    padding: 25px;
+    max-height: 500px;
+    overflow-y: auto;
+}
+
+.evento-item {
+    background: white;
+    border-left: 4px solid;
+    padding: 15px;
+    margin-bottom: 15px;
+    border-radius: 8px;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+    transition: all 0.2s ease;
+}
+
+.evento-item:hover {
+    transform: translateX(5px);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+}
+
+.evento-item.prioridade-alta {
+    border-left-color: #e57373;
+    background: #ffebee;
+}
+
+.evento-item.prioridade-media {
+    border-left-color: #ffb74d;
+    background: #fff3e0;
+}
+
+.evento-item.prioridade-baixa {
+    border-left-color: #90a4ae;
+    background: #eceff1;
+}
+
+.evento-item h4 {
+    margin: 0 0 8px 0;
+    color: #2e4a3d;
+    font-size: 1.1rem;
+    font-weight: 700;
+}
+
+.evento-item-hora {
+    display: inline-block;
+    background: rgba(0, 0, 0, 0.1);
+    padding: 4px 10px;
+    border-radius: 6px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    margin-bottom: 8px;
+}
+
+.evento-item-categoria {
+    display: inline-block;
+    background: #81c784;
+    color: white;
+    padding: 4px 10px;
+    border-radius: 6px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    margin-left: 8px;
+}
+
+.evento-item-prioridade {
+    float: right;
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: white;
+}
+
+.evento-item-prioridade.alta {
+    background: #e57373;
+}
+
+.evento-item-prioridade.media {
+    background: #ffb74d;
+}
+
+.evento-item-prioridade.baixa {
+    background: #90a4ae;
+}
+
+.evento-item-descricao {
+    margin: 10px 0;
+    color: #4b5563;
+    font-size: 0.9rem;
+    line-height: 1.5;
+    padding: 8px;
+    background: rgba(0, 0, 0, 0.03);
+    border-radius: 6px;
+}
+
+.evento-item-acoes {
+    display: flex;
+    gap: 10px;
+    margin-top: 12px;
+    padding-top: 12px;
+    border-top: 1px solid rgba(0, 0, 0, 0.1);
+}
+
+.btn-evento-editar,
+.btn-evento-eliminar {
+    flex: 1;
+    padding: 8px 16px;
+    border-radius: 8px;
+    text-decoration: none;
+    font-size: 0.85rem;
+    font-weight: 600;
+    text-align: center;
+    transition: all 0.2s ease;
+    display: inline-block;
+}
+
+.btn-evento-editar {
+    background: #3b82f6;
+    color: white;
+}
+
+.btn-evento-editar:hover {
+    background: #2563eb;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 8px rgba(59, 130, 246, 0.3);
+}
+
+.btn-evento-eliminar {
+    background: #ef4444;
+    color: white;
+}
+
+.btn-evento-eliminar:hover {
+    background: #dc2626;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 8px rgba(239, 68, 68, 0.3);
+}
+
+.legenda {
+    margin-top: 30px;
+    background: white;
+    padding: 25px;
+    border-radius: 16px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+}
+
+.legenda h3 {
+    color: #2e4a3d;
+    margin-bottom: 15px;
+    font-size: 1.2rem;
+}
+
+.legenda-items {
+    display: flex;
+    gap: 30px;
+    flex-wrap: wrap;
+}
+
+.legenda-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.legenda-item span:last-child {
+    color: #4b5563;
+    font-size: 0.9rem;
+}
+
+@media (max-width: 768px) {
+    .calendario-navegacao {
+        flex-direction: column;
+        gap: 15px;
+    }
+    
+    .btn-nav {
+        width: 100%;
+        text-align: center;
+    }
+    
+    .dia-cell {
+        height: 80px;
+        padding: 4px;
+    }
+    
+    .legenda-items {
+        flex-direction: column;
+        gap: 15px;
+    }
+    
+    .modal-content {
+        width: 95%;
+        margin: 10% auto;
+    }
+}
+</style>
+
+<script>
+// Event delegation - adicionar click listener nas células com eventos
+document.addEventListener('DOMContentLoaded', function() {
+    console.log('Script do calendário carregado!');
+    
+    // Adicionar event listener a todas as células com eventos
+    document.querySelectorAll('.dia-cell.tem-eventos').forEach(cell => {
+        cell.addEventListener('click', function() {
+            const dia = this.dataset.dia;
+            const mes = this.dataset.mes;
+            const eventos = JSON.parse(this.dataset.eventos);
+            mostrarEventos(dia, mes, eventos);
+        });
+    });
+});
+
+function mostrarEventos(dia, mes, eventos) {
+    console.log('Abrindo modal para dia:', dia, 'Eventos:', eventos);
+    
+    const modal = document.getElementById('modalEventos');
+    const modalTitulo = document.getElementById('modalTitulo');
+    const modalBody = document.getElementById('modalBody');
+    
+    if (!modal || !modalTitulo || !modalBody) {
+        console.error('Elementos do modal não encontrados!');
+        return;
+    }
+    
+    // Atualizar título
+    modalTitulo.textContent = `Eventos de ${dia} de ${mes}`;
+    
+    // Limpar conteúdo anterior
+    modalBody.innerHTML = '';
+    
+    // Verificar se há eventos
+    if (!eventos || eventos.length === 0) {
+        modalBody.innerHTML = '<p style="text-align: center; color: #718096; padding: 20px;">Nenhum evento neste dia.</p>';
+    } else {
+        // Adicionar eventos
+        eventos.forEach(evento => {
+            const eventoDiv = document.createElement('div');
+            eventoDiv.className = `evento-item prioridade-${evento.prioridade}`;
+            
+            eventoDiv.innerHTML = `
+                <span class="evento-item-prioridade ${evento.prioridade}">${evento.prioridade.toUpperCase()}</span>
+                <h4>${evento.titulo}</h4>
+                <div>
+                    <span class="evento-item-hora">🕒 ${evento.hora}</span>
+                    <span class="evento-item-categoria">🏷️ ${evento.categoria}</span>
+                </div>
+                ${evento.descricao ? `<p class="evento-item-descricao">${evento.descricao}</p>` : ''}
+                <div class="evento-item-acoes">
+                    <a href="/evento/editar/${evento.id}" class="btn-evento-editar">✏️ Editar</a>
+                    <a href="/evento/eliminar/${evento.id}" class="btn-evento-eliminar" onclick="return confirm('Tem a certeza que deseja eliminar este evento?')">🗑️ Eliminar</a>
+                </div>
+            `;
+            
+            modalBody.appendChild(eventoDiv);
+        });
+    }
+    
+    // Mostrar modal
+    modal.style.display = 'block';
+    document.body.style.overflow = 'hidden'; // Prevenir scroll
+}
+
+function fecharModal() {
+    const modal = document.getElementById('modalEventos');
+    if (modal) {
+        modal.style.display = 'none';
+        document.body.style.overflow = 'auto'; // Restaurar scroll
+    }
+}
+
+// Fechar modal ao clicar fora
+window.onclick = function(event) {
+    const modal = document.getElementById('modalEventos');
+    if (event.target == modal) {
+        fecharModal();
+    }
+}
+
+// Fechar modal com ESC
+document.addEventListener('keydown', function(event) {
+    if (event.key === 'Escape') {
+        fecharModal();
+    }
+});
+</script>
+
+{% endblock %}

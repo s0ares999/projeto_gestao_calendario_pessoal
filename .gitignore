@@ -1,0 +1,28 @@
+# Ficheiros Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+
+# Ambientes virtuais
+venv/
+env/
+ENV/
+
+# Dados da aplicação
+dados/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Flask
+instance/
+.webassets-cache
+
+# Sistema
+.DS_Store
+Thumbs.db
